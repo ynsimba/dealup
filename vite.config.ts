@@ -12,8 +12,10 @@ import { pwaOptions } from './pwa.config'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const siteUrl = env.VITE_SITE_URL || 'https://dealup.com'
+  const base = env.VITE_BASE_PATH || '/'
 
   return {
+  base,
   preview: {
     headers: SECURITY_HEADERS,
   },

@@ -32,8 +32,8 @@ export function MessageComposer({ conversationId, className }: MessageComposerPr
     e.target.value = ''
     setUploading(true)
     try {
-      const url = await messageService.uploadMessageImage(user.id, file)
-      handleSend(url)
+      const path = await messageService.uploadMessageImage(conversationId, user.id, file)
+      handleSend(path)
       toast.success('Photo envoyée')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Upload impossible')

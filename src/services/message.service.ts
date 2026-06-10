@@ -10,6 +10,8 @@ interface ConversationUserSettings {
   is_hidden: boolean
 }
 
+const SIGNED_URL_TTL_SECONDS = 3600
+
 function sortConversations(conversations: Conversation[]): Conversation[] {
   return [...conversations].sort((a, b) => {
     if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1
@@ -18,6 +20,38 @@ function sortConversations(conversations: Conversation[]): Conversation[] {
     }
     return new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime()
   })
+}
+
+function extractMessageStoragePath(imageUrl: string | null): string | null {
+  if (!imageUrl) return null
+  if (!imageUrl.startsWith('http')) return imageUrl
+
+  const marker = '/messages/'
+  const index = imageUrl.indexOf(marker)
+  if (index === -1) return null
+  return decodeURIComponent(imageUrl.slice(index + marker.length))
+}
+
+async function resolveMessageImageUrl(imageUrl: string | null): Promise<string | null> {
+  const storagePath = extractMessageStoragePath(imageUrl)
+  if (!storagePath) return imageUrl
+
+  const { data, error } = await supabase.storage
+    .from(STORAGE_BUCKETS.messages)
+    .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS)
+
+  if (error || !data?.signedUrl) return null
+  return data.signedUrl
+}
+
+async function enrichMessagesWithSignedUrls(messages: Message[]): Promise<Message[]> {
+  return Promise.all(
+    messages.map(async (message) => {
+      if (!message.image_url) return message
+      const signedUrl = await resolveMessageImageUrl(message.image_url)
+      return signedUrl ? { ...message, image_url: signedUrl } : { ...message, image_url: null }
+    })
+  )
 }
 
 export const messageService = {
@@ -90,22 +124,27 @@ export const messageService = {
       .eq('conversation_id', conversationId)
       .order('created_at', { ascending: true })
     if (error) throw error
-    return data as Message[]
+    return enrichMessagesWithSignedUrls((data || []) as Message[])
   },
 
-  async sendMessage(conversationId: string, senderId: string, content: string, imageUrl?: string) {
+  async sendMessage(conversationId: string, senderId: string, content: string, imagePath?: string) {
     const { data, error } = await supabase
       .from('messages')
       .insert({
         conversation_id: conversationId,
         sender_id: senderId,
         content,
-        image_url: imageUrl,
+        image_url: imagePath ?? null,
       })
       .select('*, sender:profiles(id, full_name, avatar_url)')
       .single()
     if (error) throw error
-    return data as Message
+
+    const message = data as Message
+    if (!message.image_url) return message
+
+    const signedUrl = await resolveMessageImageUrl(message.image_url)
+    return signedUrl ? { ...message, image_url: signedUrl } : message
   },
 
   async markAsRead(conversationId: string) {
@@ -115,15 +154,14 @@ export const messageService = {
     if (error) throw error
   },
 
-  async uploadMessageImage(userId: string, file: File) {
+  async uploadMessageImage(conversationId: string, userId: string, file: File) {
     const { extension, mimeType } = await validateUploadFile(file, 'message')
-    const path = `${userId}/${Date.now()}.${extension}`
+    const path = `${conversationId}/${userId}/${crypto.randomUUID()}.${extension}`
     const { error } = await supabase.storage
       .from(STORAGE_BUCKETS.messages)
-      .upload(path, file, { contentType: mimeType })
+      .upload(path, file, { contentType: mimeType, upsert: false })
     if (error) throw error
-    const { data } = supabase.storage.from(STORAGE_BUCKETS.messages).getPublicUrl(path)
-    return data.publicUrl
+    return path
   },
 
   subscribeToMessages(conversationId: string, callback: (message: Message) => void) {
@@ -137,7 +175,17 @@ export const messageService = {
           table: 'messages',
           filter: `conversation_id=eq.${conversationId}`,
         },
-        (payload) => callback(payload.new as Message)
+        (payload) => {
+          void (async () => {
+            const message = payload.new as Message
+            if (!message.image_url) {
+              callback(message)
+              return
+            }
+            const signedUrl = await resolveMessageImageUrl(message.image_url)
+            callback(signedUrl ? { ...message, image_url: signedUrl } : message)
+          })()
+        }
       )
       .subscribe()
   },

@@ -5,7 +5,9 @@ const APP_ICON_SIZE = '418x418'
 
 export const pwaOptions: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
-  injectRegister: null,
+  injectRegister: 'script-defer',
+  filename: 'service-worker.js',
+  manifestFilename: 'manifest.webmanifest',
   includeAssets: [APP_ICON, 'offline.html', 'push-handler.js'],
   manifest: {
     id: '/',
@@ -25,7 +27,13 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     icons: [
       {
         src: APP_ICON,
-        sizes: APP_ICON_SIZE,
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'any',
+      },
+      {
+        src: APP_ICON,
+        sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },

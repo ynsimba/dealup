@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { normalizeListing } from '@/services/listing.service'
 import type { Listing } from '@/types'
 
 export const sponsoredService = {
@@ -6,19 +7,8 @@ export const sponsoredService = {
     const { data, error } = await supabase.rpc('get_sponsored_listings', { p_limit: limit })
     if (error) throw error
 
-    const listings = (data || []) as Listing[]
-    if (listings.length === 0) return listings
-
-    const ids = listings.map((l) => l.id)
-    const { data: enriched, error: enrichError } = await supabase
-      .from('listings')
-      .select(
-        '*, category:categories(*), seller:profiles!listings_seller_id_fkey(id, full_name, avatar_url, verification_status, city, average_rating, review_count), images:listing_images(*)'
-      )
-      .in('id', ids)
-
-    if (enrichError) return listings
-    return enriched as Listing[]
+    const rows = (data || []) as { listing: unknown }[]
+    return rows.map((row) => normalizeListing(row.listing)) as Listing[]
   },
 
   async setSponsored(

@@ -1,3 +1,13 @@
+function sanitizeNotificationPath(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '/notifications'
+  const trimmed = rawUrl.trim()
+  if (!trimmed.startsWith('/')) return '/notifications'
+  if (trimmed.startsWith('//')) return '/notifications'
+  if (trimmed.includes('://')) return '/notifications'
+  if (trimmed.includes('\\')) return '/notifications'
+  return trimmed
+}
+
 self.addEventListener('push', (event) => {
   let data = { title: 'DEALUP', body: 'Nouvelle notification' }
   try {
@@ -15,14 +25,14 @@ self.addEventListener('push', (event) => {
       body: data.body,
       icon: '/icon.png',
       badge: '/icon.png',
-      data: data.url ? { url: data.url } : undefined,
+      data: data.url ? { url: sanitizeNotificationPath(data.url) } : undefined,
     })
   )
 })
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = event.notification.data?.url || '/notifications'
+  const url = sanitizeNotificationPath(event.notification.data?.url || '/notifications')
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {

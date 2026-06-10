@@ -340,9 +340,19 @@ export function ListingDetailPage() {
           </AdminWidget>
           )}
 
-          {isPubliclyAvailable && !isOwner && listing.status === 'approved' && (
-            <OfferPanel listing={listing} />
-          )}
+              {isPubliclyAvailable && !isOwner && listing.status === 'approved' && (
+                <VerifiedOnlyGate
+                  fallback={
+                    <Link to="/dashboard/kyc" className="block">
+                      <Button className="w-full" size="lg">
+                        Vérifiez votre identité pour négocier
+                      </Button>
+                    </Link>
+                  }
+                >
+                  <OfferPanel listing={listing} />
+                </VerifiedOnlyGate>
+              )}
 
           {listing.seller && listing.status === 'approved' && (
             <AdminWidget>
