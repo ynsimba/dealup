@@ -1,0 +1,16 @@
+export const SUB_NAV_LINKS = [
+  { label: 'Catégories', to: '/search', hasChevron: true },
+  { label: 'Pour vous', to: '/search?sort=newest' },
+  { label: 'Nouveautés', to: '/search?sort=newest' },
+  { label: 'Promotions', to: '/search?flash=1' },
+  { label: 'Vêtements', to: '/search?category=clothing' },
+  { label: 'Téléphones', to: '/search?category=phones' },
+  { label: 'Électronique', to: '/search?category=electronics' },
+  { label: 'Immobilier', to: '/search?category=real-estate' },
+  { label: 'Véhicules', to: '/search?category=vehicles' },
+  { label: 'Meubles', to: '/search?category=furniture' },
+  { label: 'Beauté', to: '/search?category=beauty' },
+  { label: 'Sports', to: '/search?category=sports' },
+  { label: 'Services', to: '/search?category=services' },
+  { label: 'Location', to: '/search?type=rent' },
+]

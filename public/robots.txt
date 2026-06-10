@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /dashboard/
+Disallow: /admin/
+Disallow: /messages/
+Disallow: /notifications/
+Disallow: /listings/new
+
+Sitemap: https://dealup.com/sitemap.xml
