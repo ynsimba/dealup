@@ -6,7 +6,7 @@ const APP_ICON_SIZE = '418x418'
 export const pwaOptions: Partial<VitePWAOptions> = {
   registerType: 'autoUpdate',
   injectRegister: null,
-  includeAssets: [APP_ICON, 'offline.html'],
+  includeAssets: [APP_ICON, 'offline.html', 'push-handler.js'],
   manifest: {
     id: '/',
     name: 'DEALUP — Marketplace',
@@ -58,6 +58,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     ],
   },
   workbox: {
+    importScripts: ['push-handler.js'],
     globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'],
     navigateFallback: '/index.html',
     navigateFallbackDenylist: [/^\/auth\/callback/, /^\/auth\/reset-password/],

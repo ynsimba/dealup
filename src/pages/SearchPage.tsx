@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { MainLayout, MobileBottomNav } from '@/components/layout/Layout'
 import { SearchFilters } from '@/components/listings/SearchFilters'
+import { SaveSearchAlertButton } from '@/components/search/SaveSearchAlertButton'
 import { ProductCard } from '@/components/listings/ProductCard'
 import { ListingGridSkeleton } from '@/components/ui'
 import { useListings, useToggleFavorite, useAuth, useCategories } from '@/hooks'
@@ -63,6 +64,9 @@ export function SearchPage() {
           {flashOnly ? 'Ventes flash' : 'Résultats de recherche'}
         </h1>
         <SearchFilters filters={filters} onChange={setFilters} />
+        <div className="mt-2 px-1">
+          <SaveSearchAlertButton filters={filters} />
+        </div>
 
         <div className="mt-4">
           {isLoading ? (

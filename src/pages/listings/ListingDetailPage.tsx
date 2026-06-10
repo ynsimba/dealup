@@ -22,6 +22,9 @@ import {
 import { VerifiedOnlyGate } from '@/components/kyc/KycBanner'
 import { ReportAccountDialog } from '@/components/reports/ReportAccountDialog'
 import { ShareMenu } from '@/components/share'
+import { OfferPanel } from '@/components/offers/OfferPanel'
+import { SellerReviews } from '@/components/seller/SellerReviews'
+import { RatingBadge } from '@/components/seller/StarRating'
 import { ListingAvailabilitySelect } from '@/components/listings/ListingAvailabilitySelect'
 import { useListing, useToggleFavorite, useAuth } from '@/hooks'
 import { formatPrice, formatRelativeTime, CONDITION_LABELS } from '@/lib/utils'
@@ -309,15 +312,23 @@ export function ListingDetailPage() {
                   Vendeur
                 </h3>
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
+                  <Link to={`/vendeur/${listing.seller_id}`} className="flex items-center gap-3 min-w-0 hover:opacity-80">
                     <Avatar src={listing.seller.avatar_url} name={listing.seller.full_name} size="lg" />
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-black truncate">
                         {listing.seller.full_name}
                       </p>
                       <VerificationBadge status={listing.seller.verification_status} />
+                      {(listing.seller.review_count ?? 0) > 0 && (
+                        <div className="mt-1">
+                          <RatingBadge
+                            rating={listing.seller.average_rating ?? 0}
+                            count={listing.seller.review_count ?? 0}
+                          />
+                        </div>
+                      )}
                     </div>
-                  </div>
+                  </Link>
                   {isAuthenticated && user?.id !== listing.seller_id && (
                     <Button variant="outline" size="sm" onClick={() => setReportOpen(true)}>
                       <Flag className="h-4 w-4" />
@@ -325,6 +336,21 @@ export function ListingDetailPage() {
                     </Button>
                   )}
                 </div>
+            </AdminWidgetBody>
+          </AdminWidget>
+          )}
+
+          {isPubliclyAvailable && !isOwner && listing.status === 'approved' && (
+            <OfferPanel listing={listing} />
+          )}
+
+          {listing.seller && listing.status === 'approved' && (
+            <AdminWidget>
+              <AdminWidgetBody>
+                <h3 className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-3">
+                  Avis sur le vendeur
+                </h3>
+                <SellerReviews sellerId={listing.seller_id} listingId={listing.id} />
               </AdminWidgetBody>
             </AdminWidget>
           )}

@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { PromoSections } from '@/components/home/PromoSections'
 import { FlashSaleSection } from '@/components/home/FlashSaleSection'
+import { SponsoredSection } from '@/components/home/SponsoredSection'
 import { FloatingWidgets } from '@/components/home/FloatingWidgets'
 import { MobileBottomNav } from '@/components/layout/Layout'
 import { KycBanner } from '@/components/kyc/KycBanner'
@@ -34,6 +35,8 @@ export function HomePage() {
 
         {/* Ventes flash */}
         <FlashSaleSection listings={flashListings || []} isLoading={loadingFlash} />
+
+        <SponsoredSection />
 
         {/* Super Deals + Top Trends */}
         <div className="pt-2">

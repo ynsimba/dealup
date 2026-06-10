@@ -47,21 +47,28 @@ function CreateListingForm() {
     }
   }
 
-  const onSubmit = async (data: ListingFormData) => {
+  const onSubmit = async (data: ListingFormData, asDraft = false) => {
     if (!user) return
     setIsSubmitting(true)
     try {
       const listing = await createListing({
-        ...data,
-        contact_phone: data.contact_phone?.trim()
-          ? normalizePhone(data.contact_phone)
-          : undefined,
-        seller_id: user.id,
+        listing: {
+          ...data,
+          contact_phone: data.contact_phone?.trim()
+            ? normalizePhone(data.contact_phone)
+            : undefined,
+          seller_id: user.id,
+        },
+        asDraft,
       })
       if (images.length > 0) {
         await listingService.uploadImages(listing.id, user.id, images)
       }
-      toast.success('Annonce soumise ! Elle sera visible après validation.')
+      toast.success(
+        asDraft
+          ? 'Brouillon enregistré'
+          : 'Annonce soumise ! Elle sera visible après validation.'
+      )
       navigate('/dashboard/listings')
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Erreur lors de la création')
@@ -84,7 +91,7 @@ function CreateListingForm() {
       />
       <AdminWidget>
         <AdminWidgetBody>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={handleSubmit((data) => onSubmit(data, false))} className="space-y-6">
             <Input label="Titre" placeholder="Ex: iPhone 15 Pro Max 256GB" error={errors.title?.message} {...register('title')} />
             <Textarea label="Description" placeholder="Décrivez votre produit en détail..." error={errors.description?.message} {...register('description')} />
             <div className="grid md:grid-cols-2 gap-4">
@@ -164,13 +171,23 @@ function CreateListingForm() {
               )}
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full h-10 bg-black text-white text-xs font-bold uppercase tracking-wide disabled:opacity-50"
-            >
-              {isSubmitting ? 'Publication...' : "Publier l'annonce"}
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1 h-10 bg-black text-white text-xs font-bold uppercase tracking-wide disabled:opacity-50"
+              >
+                {isSubmitting ? 'Publication...' : "Publier l'annonce"}
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handleSubmit((data) => onSubmit(data, true))}
+                className="flex-1 h-10 border border-gray-200 text-xs font-bold uppercase tracking-wide hover:border-black disabled:opacity-50"
+              >
+                Enregistrer brouillon
+              </button>
+            </div>
           </form>
         </AdminWidgetBody>
       </AdminWidget>

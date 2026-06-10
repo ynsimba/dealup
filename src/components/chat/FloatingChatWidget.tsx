@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { MessageCircle, X, Send, ArrowLeft, Minus, ExternalLink } from 'lucide-react'
+import { MessageCircle, X, ArrowLeft, Minus, ExternalLink } from 'lucide-react'
 import { toast } from 'sonner'
-import { Avatar, Button, Skeleton } from '@/components/ui'
+import { Avatar, Skeleton } from '@/components/ui'
 import { ConversationListItem, getOtherParticipant } from '@/components/chat/ConversationListItem'
-import { useAuth, useConversations, useMessages, useSendMessage, usePinConversation, useHideConversation } from '@/hooks'
+import { MessageComposer } from '@/components/chat/MessageComposer'
+import { useAuth, useConversations, useMessages, usePinConversation, useHideConversation } from '@/hooks'
 import { useMessageStore } from '@/store'
 import { formatRelativeTime, cn } from '@/lib/utils'
 
@@ -12,17 +12,9 @@ function ChatThread({ conversationId, onBack }: { conversationId: string; onBack
   const { user } = useAuth()
   const { data: conversations } = useConversations()
   const { data: messages, isLoading } = useMessages(conversationId)
-  const { mutate: sendMessage, isPending } = useSendMessage()
-  const [draft, setDraft] = useState('')
 
   const conv = conversations?.find((c) => c.id === conversationId)
   const other = conv && user ? getOtherParticipant(conv, user.id) : null
-
-  const handleSend = () => {
-    if (!draft.trim()) return
-    sendMessage({ conversationId, content: draft.trim() })
-    setDraft('')
-  }
 
   return (
     <div className="flex flex-col h-full min-h-0">
@@ -58,7 +50,10 @@ function ChatThread({ conversationId, onBack }: { conversationId: string; onBack
                     : 'bg-white text-black border border-gray-200'
                 )}
               >
-                {msg.content}
+                {msg.image_url && (
+                  <img src={msg.image_url} alt="" className="mb-1 max-h-32 border border-gray-100" />
+                )}
+                {msg.content?.trim() && msg.content}
                 <p className="text-[9px] mt-1 text-gray-400">{formatRelativeTime(msg.created_at)}</p>
               </div>
             </div>
@@ -66,19 +61,7 @@ function ChatThread({ conversationId, onBack }: { conversationId: string; onBack
         )}
       </div>
 
-      <div className="p-2 border-t border-gray-200 bg-white flex gap-2 shrink-0">
-        <input
-          type="text"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-          placeholder="Écrire un message..."
-          className="flex-1 h-9 px-3 text-xs border border-gray-200 outline-none focus:border-black bg-white min-w-0"
-        />
-        <Button size="icon" onClick={handleSend} isLoading={isPending} className="shrink-0 h-9 w-9">
-          <Send className="h-3.5 w-3.5" />
-        </Button>
-      </div>
+      <MessageComposer conversationId={conversationId} className="p-2" />
     </div>
   )
 }

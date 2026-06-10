@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PlusCircle, Package, Heart, MessageCircle, Shield, User } from 'lucide-react'
+import { PlusCircle, Package, Heart, MessageCircle, Shield, User, Bell, Lock } from 'lucide-react'
 import { DashboardLayout } from '@/components/layout/Layout'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { Avatar, VerificationBadge } from '@/components/ui'
@@ -63,6 +63,34 @@ function DashboardContent() {
             <div>
               <p className="text-sm font-black text-black">Mon profil</p>
               <p className="text-xs text-gray-500 mt-1">Nom, téléphone, photo</p>
+            </div>
+          </AdminWidgetBody>
+        </AdminWidget>
+      </Link>
+
+      <Link to="/dashboard/alerts">
+        <AdminWidget className="hover:border-black transition-colors">
+          <AdminWidgetBody className="flex items-center gap-4 py-5">
+            <div className="w-10 h-10 bg-[#f7f7f7] border border-gray-200 flex items-center justify-center shrink-0">
+              <Bell className="h-5 w-5 text-black stroke-[1.5]" />
+            </div>
+            <div>
+              <p className="text-sm font-black text-black">Alertes recherche</p>
+              <p className="text-xs text-gray-500 mt-1">Notifications sur vos critères</p>
+            </div>
+          </AdminWidgetBody>
+        </AdminWidget>
+      </Link>
+
+      <Link to="/dashboard/security">
+        <AdminWidget className="hover:border-black transition-colors">
+          <AdminWidgetBody className="flex items-center gap-4 py-5">
+            <div className="w-10 h-10 bg-[#f7f7f7] border border-gray-200 flex items-center justify-center shrink-0">
+              <Lock className="h-5 w-5 text-black stroke-[1.5]" />
+            </div>
+            <div>
+              <p className="text-sm font-black text-black">Sécurité & RGPD</p>
+              <p className="text-xs text-gray-500 mt-1">2FA, push, export, suppression</p>
             </div>
           </AdminWidgetBody>
         </AdminWidget>

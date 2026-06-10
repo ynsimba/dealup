@@ -31,6 +31,11 @@ export type NotificationType =
   | 'report'
   | 'system'
   | 'admin'
+  | 'offer'
+  | 'search_alert'
+  | 'review'
+
+export type OfferStatus = 'pending' | 'accepted' | 'rejected' | 'countered' | 'withdrawn' | 'expired'
 
 export type KycDocumentType = 'national_id' | 'passport' | 'drivers_license' | 'selfie'
 
@@ -53,6 +58,8 @@ export interface Profile {
   kyc_submitted_at: string | null
   kyc_reviewed_at: string | null
   kyc_rejection_reason: string | null
+  average_rating?: number
+  review_count?: number
   created_at: string
   updated_at: string
 }
@@ -105,6 +112,9 @@ export interface Listing {
   promo_super_deal_sort_order?: number
   promo_top_trend_sort_order?: number
   promo_super_deal_discount?: number | null
+  is_sponsored?: boolean
+  sponsored_until?: string | null
+  sponsored_sort_order?: number
   category?: Category
   seller?: Profile
   images?: ListingImage[]
@@ -244,4 +254,64 @@ export interface PaginatedResponse<T> {
   page: number
   limit: number
   total_pages: number
+}
+
+export interface SellerPublicProfile {
+  id: string
+  full_name: string | null
+  avatar_url: string | null
+  bio: string | null
+  city: string | null
+  verification_status: VerificationStatus
+  average_rating: number
+  review_count: number
+  member_since: string
+  listings_count: number
+}
+
+export interface SellerReview {
+  id: string
+  seller_id: string
+  reviewer_id: string
+  listing_id: string | null
+  rating: number
+  comment: string | null
+  created_at: string
+  reviewer?: Pick<Profile, 'id' | 'full_name' | 'avatar_url'>
+}
+
+export interface PriceOffer {
+  id: string
+  listing_id: string
+  buyer_id: string
+  seller_id: string
+  amount: number
+  counter_amount: number | null
+  currency: string
+  message: string | null
+  status: OfferStatus
+  responded_at: string | null
+  expires_at: string | null
+  created_at: string
+  buyer?: Pick<Profile, 'id' | 'full_name' | 'avatar_url'>
+  listing?: Pick<Listing, 'id' | 'title' | 'price' | 'currency'>
+}
+
+export interface SearchAlert {
+  id: string
+  user_id: string
+  name: string
+  filters: ListingFilters
+  is_active: boolean
+  last_notified_at: string | null
+  created_at: string
+}
+
+export interface PushSubscriptionRecord {
+  id: string
+  user_id: string
+  endpoint: string
+  p256dh: string
+  auth_key: string
+  created_at: string
 }

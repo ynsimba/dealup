@@ -186,14 +186,27 @@ export const listingService = {
     return data as Listing[]
   },
 
-  async createListing(listing: Partial<Listing>) {
+  async createListing(listing: Partial<Listing>, asDraft = false) {
     const { data, error } = await supabase
       .from('listings')
       .insert({
         ...listing,
+        status: asDraft ? 'draft' : listing.status,
         is_available: true,
         availability_status: 'available',
       })
+      .select()
+      .single()
+    if (error) throw error
+    return data as Listing
+  },
+
+  async publishDraft(id: string) {
+    const { data, error } = await supabase
+      .from('listings')
+      .update({ status: 'pending' })
+      .eq('id', id)
+      .eq('status', 'draft')
       .select()
       .single()
     if (error) throw error

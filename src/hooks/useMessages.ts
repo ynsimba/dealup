@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { messageService } from '@/services/message.service'
 import { notificationService } from '@/services'
+import { pushService } from '@/services/push.service'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from './useAuth'
 import { useMessageStore } from '@/store'
@@ -81,6 +82,7 @@ export function useNotifications() {
 
     const channel = notificationService.subscribeToNotifications(user.id, (notification) => {
       toast(notification.title, { description: notification.body })
+      pushService.showLocalNotification(notification.title, { body: notification.body })
       queryClient.invalidateQueries({ queryKey: ['notifications'] })
       useMessageStore.getState().incrementUnread()
     })

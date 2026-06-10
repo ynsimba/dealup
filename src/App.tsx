@@ -29,8 +29,12 @@ import { AdminListingsPage } from '@/pages/admin/AdminListingsPage'
 import { AdminFlashSalesPage } from '@/pages/admin/AdminFlashSalesPage'
 import { AdminPromoSectionsPage } from '@/pages/admin/AdminPromoSectionsPage'
 import { AdminReportsPage } from '@/pages/admin/AdminReportsPage'
+import { AdminSponsoredPage } from '@/pages/admin/AdminSponsoredPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
 import { AdminUserDetailPage } from '@/pages/admin/AdminUserDetailPage'
+import { SellerProfilePage } from '@/pages/sellers/SellerProfilePage'
+import { SearchAlertsPage } from '@/pages/dashboard/SearchAlertsPage'
+import { SecurityPage } from '@/pages/dashboard/SecurityPage'
 import { FloatingChatWidget } from '@/components/chat/FloatingChatWidget'
 import { AuthProvider } from '@/components/auth/AuthProvider'
 import { RouteSeo } from '@/components/seo'
@@ -60,6 +64,7 @@ export function App() {
           <Route path="/listings/new" element={<CreateListingPage />} />
           <Route path="/dashboard/listings/:id/edit" element={<EditListingPage />} />
           <Route path="/listings/:id" element={<ListingDetailPage />} />
+          <Route path="/vendeur/:sellerId" element={<SellerProfilePage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
 
@@ -76,6 +81,8 @@ export function App() {
           <Route path="/dashboard/kyc" element={<KycPage />} />
           <Route path="/dashboard/password" element={<ChangePasswordPage />} />
           <Route path="/dashboard/profile" element={<ProfilePage />} />
+          <Route path="/dashboard/alerts" element={<SearchAlertsPage />} />
+          <Route path="/dashboard/security" element={<SecurityPage />} />
 
           <Route path="/messages" element={<MessagesPage />} />
           <Route path="/messages/:conversationId" element={<MessagesPage />} />
@@ -88,6 +95,7 @@ export function App() {
           <Route path="/admin/listings" element={<AdminListingsPage />} />
           <Route path="/admin/flash-sales" element={<AdminFlashSalesPage />} />
           <Route path="/admin/promo-sections" element={<AdminPromoSectionsPage />} />
+          <Route path="/admin/sponsored" element={<AdminSponsoredPage />} />
           <Route path="/admin/reports" element={<AdminReportsPage />} />
           </Routes>
           <FloatingChatWidget />

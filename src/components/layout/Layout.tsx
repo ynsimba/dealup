@@ -126,6 +126,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     { to: '/admin/listings', label: 'Annonces' },
     { to: '/admin/flash-sales', label: 'Ventes flash' },
     { to: '/admin/promo-sections', label: 'Super Deals / Trends' },
+    { to: '/admin/sponsored', label: 'Sponsorisées' },
     { to: '/admin/reports', label: 'Signalements' },
   ]
 

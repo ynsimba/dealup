@@ -12,7 +12,7 @@ import {
   AdminEmptyState,
   AdminLoadingState,
 } from '@/components/admin/AdminWidgets'
-import { useUserListings, useDeleteListing } from '@/hooks'
+import { useUserListings, useDeleteListing, usePublishDraft } from '@/hooks'
 import { LISTING_STATUS_LABELS } from '@/lib/utils'
 import {
   getListingAvailability,
@@ -53,9 +53,13 @@ function availabilityBadgeVariant(
 function MyListingRow({
   listing,
   onDelete,
+  onPublish,
+  isPublishing,
 }: {
   listing: Listing
   onDelete: (id: string, title: string) => void
+  onPublish: (id: string) => void
+  isPublishing: boolean
 }) {
   const availability = getListingAvailability(listing)
   const primaryImage = listing.images?.find((i) => i.is_primary) || listing.images?.[0]
@@ -63,7 +67,10 @@ function MyListingRow({
   return (
     <AdminWidget>
       <AdminWidgetBody className="flex flex-col sm:flex-row gap-4">
-        <Link to={`/listings/${listing.id}`} className="shrink-0">
+        <Link
+          to={listing.status === 'draft' ? `/dashboard/listings/${listing.id}/edit` : `/listings/${listing.id}`}
+          className="shrink-0"
+        >
           <div className="w-full sm:w-24 h-24 bg-[#f7f7f7] border border-gray-100 overflow-hidden">
             {primaryImage ? (
               <img src={primaryImage.url} alt="" className="w-full h-full object-cover" />
@@ -97,8 +104,18 @@ function MyListingRow({
           <p className="text-[11px] text-gray-400 mt-2">{listing.views_count} vues</p>
 
           <div className="mt-4 pt-4 border-t border-gray-100 space-y-3">
-            <ListingAvailabilitySelect listing={listing} />
+            {listing.status === 'approved' && <ListingAvailabilitySelect listing={listing} />}
             <div className="flex flex-wrap gap-2">
+              {listing.status === 'draft' && (
+                <button
+                  type="button"
+                  onClick={() => onPublish(listing.id)}
+                  disabled={isPublishing}
+                  className="h-8 px-3 text-[10px] font-bold uppercase tracking-wide bg-black text-white disabled:opacity-50"
+                >
+                  Soumettre
+                </button>
+              )}
               <Link
                 to={`/dashboard/listings/${listing.id}/edit`}
                 className="h-8 px-3 text-[10px] font-bold uppercase tracking-wide border border-gray-200 flex items-center gap-1.5 hover:border-black transition-colors"
@@ -126,6 +143,14 @@ function MyListingsContent() {
   const navigate = useNavigate()
   const { data: listings, isLoading } = useUserListings()
   const { mutate: deleteListing } = useDeleteListing()
+  const { mutate: publishDraft, isPending: isPublishing } = usePublishDraft()
+
+  const handlePublish = (id: string) => {
+    publishDraft(id, {
+      onSuccess: () => toast.success('Annonce soumise pour validation'),
+      onError: (err) => toast.error(err instanceof Error ? err.message : 'Erreur'),
+    })
+  }
 
   const handleDelete = (id: string, title: string) => {
     if (!window.confirm(`Supprimer l'annonce « ${title} » ? Cette action est irréversible.`)) return
@@ -159,7 +184,13 @@ function MyListingsContent() {
       ) : listings && listings.length > 0 ? (
         <div className="space-y-2">
           {listings.map((listing) => (
-            <MyListingRow key={listing.id} listing={listing} onDelete={handleDelete} />
+            <MyListingRow
+              key={listing.id}
+              listing={listing}
+              onDelete={handleDelete}
+              onPublish={handlePublish}
+              isPublishing={isPublishing}
+            />
           ))}
         </div>
       ) : (

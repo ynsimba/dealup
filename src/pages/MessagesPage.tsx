@@ -1,12 +1,12 @@
-import { useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Send, ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { MessageComposer } from '@/components/chat/MessageComposer'
 import { DashboardLayout } from '@/components/layout/Layout'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { Avatar, Skeleton } from '@/components/ui'
 import { AdminPageHeader } from '@/components/admin/AdminWidgets'
 import { ConversationListItem, getOtherParticipant } from '@/components/chat/ConversationListItem'
-import { useConversations, useMessages, useSendMessage, usePinConversation, useHideConversation, useAuth } from '@/hooks'
+import { useConversations, useMessages, usePinConversation, useHideConversation, useAuth } from '@/hooks'
 import { formatRelativeTime, cn } from '@/lib/utils'
 import { useMessageStore } from '@/store'
 
@@ -16,19 +16,11 @@ function MessagesContent() {
   const { user } = useAuth()
   const { data: conversations, isLoading: loadingConversations } = useConversations()
   const { data: messages, isLoading: loadingMessages } = useMessages(conversationId || null)
-  const { mutate: sendMessage, isPending } = useSendMessage()
   const { mutate: pinConversation } = usePinConversation()
   const { mutate: hideConversation } = useHideConversation()
-  const [newMessage, setNewMessage] = useState('')
   const { setActiveConversation } = useMessageStore()
 
   const activeConv = conversations?.find((c) => c.id === conversationId)
-
-  const handleSend = () => {
-    if (!newMessage.trim() || !conversationId) return
-    sendMessage({ conversationId, content: newMessage.trim() })
-    setNewMessage('')
-  }
 
   const handleDeleteConversation = (id: string) => {
     hideConversation(id, {
@@ -132,24 +124,7 @@ function MessagesContent() {
                 )}
               </div>
 
-              <div className="p-4 border-t border-gray-200 flex gap-2 bg-white">
-                <input
-                  type="text"
-                  placeholder="Écrire un message..."
-                  value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-                  className="flex-1 h-9 px-3 rounded-none border border-gray-200 text-sm bg-white text-black placeholder:text-gray-400 outline-none focus:border-black transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={handleSend}
-                  disabled={isPending}
-                  className="h-9 w-9 bg-black text-white flex items-center justify-center disabled:opacity-50"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-              </div>
+              <MessageComposer conversationId={conversationId} />
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center text-xs text-gray-500">

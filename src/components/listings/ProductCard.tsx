@@ -7,9 +7,10 @@ interface ProductCardProps {
   listing: Listing
   onFavorite?: (id: string) => void
   isFavorited?: boolean
+  sponsored?: boolean
 }
 
-export function ProductCard({ listing, onFavorite, isFavorited }: ProductCardProps) {
+export function ProductCard({ listing, onFavorite, isFavorited, sponsored }: ProductCardProps) {
   const primaryImage = listing.images?.find((img) => img.is_primary) || listing.images?.[0]
 
   return (
@@ -31,7 +32,13 @@ export function ProductCard({ listing, onFavorite, isFavorited }: ProductCardPro
           </div>
         )}
 
-        {listing.listing_type === 'rent' && (
+        {(sponsored || listing.is_sponsored) && (
+          <span className="absolute top-1.5 left-1.5 bg-indigo-600 text-white text-[8px] font-black px-1.5 py-0.5 uppercase tracking-wide z-10">
+            Sponsorisé
+          </span>
+        )}
+
+        {listing.listing_type === 'rent' && !(sponsored || listing.is_sponsored) && (
           <span className="absolute top-1.5 left-1.5 bg-black text-white text-[9px] font-medium px-1.5 py-0.5">
             Location
           </span>

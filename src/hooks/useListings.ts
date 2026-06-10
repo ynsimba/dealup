@@ -67,7 +67,8 @@ export function useToggleFavorite() {
 export function useCreateListing() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: listingService.createListing,
+    mutationFn: ({ listing, asDraft }: { listing: Parameters<typeof listingService.createListing>[0]; asDraft?: boolean }) =>
+      listingService.createListing(listing, asDraft),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-listings'] })
       queryClient.invalidateQueries({ queryKey: ['listings'] })
